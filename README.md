@@ -14,4 +14,4 @@ Ogni porta è disegnata dalla pagina e cambia con l'ora vera (giorno, sera, nott
 
 ## Per le prove
 
-Parametri nell'indirizzo: `?ora=21`, `?data=2026-12-25`.
+Parametri nell'indirizzo: `?ora=21`, `?data=2026-12-25`, `?stagione=primavera|estate|autunno|inverno`.
