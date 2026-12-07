@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Il Portale</title>
+<meta name="description" content="Cinque luoghi dove fermarsi: Giardino Zen, Il Chiostro del cuore, La Radura, Una frase al giorno, Giardino della Gratitudine.">
+<meta name="theme-color" content="#1d2747">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M12 60V30a20 20 0 0 1 40 0v30z' fill='%23c9a46a'/><path d='M19 60V31a13 13 0 0 1 26 0v29z' fill='%23fbe7b5'/></svg>">
+<style>
+  :root {
+    --cielo-a: #8fc3e8; --cielo-b: #eef5f6;
+    --testo: #23314a; --tenue: #4d5c74; --pietra: #d8c7a6; --pietra-ombra: #a8926b;
+    --carta: rgba(255,255,255,.55);
+  }
+  body.sera { --cielo-a: #3e4a7c; --cielo-b: #f0b07c; --testo: #fbf3e6; --tenue: #f3e1cc; --carta: rgba(40,30,60,.35); }
+  body.notte { --cielo-a: #0b1230; --cielo-b: #2b3866; --testo: #eef1fa; --tenue: #b9c3de; --pietra: #b5a88f; --pietra-ombra: #6f6450; --carta: rgba(10,16,40,.45); }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    color: var(--testo);
+    background: linear-gradient(180deg, var(--cielo-a) 0%, var(--cielo-b) 100%) fixed;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  #stelle { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  main { position: relative; max-width: 1180px; margin: 0 auto; padding: 48px 20px 40px; }
+
+  header { text-align: center; margin-bottom: 40px; }
+  h1 { font-weight: normal; font-size: clamp(34px, 6vw, 54px); letter-spacing: .04em; margin: 0 0 10px; }
+  .saluto { font-size: clamp(17px, 2.4vw, 20px); color: var(--tenue); margin: 0 0 18px; }
+  .frase {
+    display: inline-block; font-style: italic; font-size: clamp(16px, 2.2vw, 19px);
+    padding: 10px 20px; border-radius: 999px; background: var(--carta); margin: 0;
+  }
+
+  .porte { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px 22px; }
+  .porta {
+    flex: 0 1 200px; display: flex; flex-direction: column; align-items: center;
+    text-decoration: none; color: inherit; text-align: center;
+    outline: none; -webkit-tap-highlight-color: transparent;
+  }
+  .arco {
+    position: relative; width: 100%; aspect-ratio: 3 / 4;
+    border-radius: 999px 999px 10px 10px;
+    padding: 9px 9px 0;
+    background: linear-gradient(160deg, var(--pietra), var(--pietra-ombra));
+    box-shadow: 0 10px 24px rgba(15, 20, 40, .28), inset 0 2px 0 rgba(255,255,255,.35);
+    transition: transform .35s ease, box-shadow .35s ease;
+  }
+  .arco::after { /* soglia */
+    content: ""; position: absolute; left: -6px; right: -6px; bottom: -8px; height: 10px;
+    border-radius: 4px; background: var(--pietra-ombra); box-shadow: 0 4px 8px rgba(0,0,0,.25);
+  }
+  .vano {
+    position: relative; width: 100%; height: 100%; overflow: hidden;
+    border-radius: 999px 999px 3px 3px; background: #222;
+  }
+  .vano canvas { display: block; width: 100%; height: 100%; transition: filter .35s ease, transform .6s ease; }
+  .vano .luce {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: radial-gradient(ellipse at 50% 70%, rgba(255, 244, 214, .85), rgba(255, 244, 214, 0) 70%);
+    transition: opacity .45s ease;
+  }
+  .porta h2 { font-weight: normal; font-size: 21px; margin: 22px 0 6px; line-height: 1.2; }
+  .porta p { margin: 0; font-size: 16px; line-height: 1.45; color: var(--tenue); max-width: 220px; }
+  .porta small { display: block; margin-top: 6px; font-size: 13px; opacity: .8; }
+
+  .porta:hover .arco, .porta:focus-visible .arco { transform: translateY(-5px); box-shadow: 0 16px 34px rgba(15, 20, 40, .35), 0 0 0 3px rgba(255, 236, 190, .55); }
+  .porta:hover canvas, .porta:focus-visible canvas { filter: brightness(1.08) saturate(1.08); transform: scale(1.03); }
+  .porta.apre .luce { opacity: 1; }
+  .porta.apre canvas { transform: scale(1.12); }
+
+  footer { text-align: center; margin-top: 46px; font-size: 15px; color: var(--tenue); font-style: italic; }
+
+  @media (max-width: 520px) {
+    main { padding: 32px 16px 32px; }
+    header { margin-bottom: 30px; }
+    .porte { gap: 26px 14px; }
+    .porta { flex-basis: calc(50% - 7px); }
+    .porta h2 { font-size: 18px; margin-top: 18px; }
+    .porta p { font-size: 15px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .arco, .vano canvas, .vano .luce { transition: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="stelle" aria-hidden="true"></canvas>
+<main>
+  <header>
+    <h1>Il Portale</h1>
+    <p class="saluto" id="saluto">Cinque luoghi dove fermarsi.</p>
+    <p class="frase" id="frase"></p>
+  </header>
+
+  <nav class="porte" aria-label="I luoghi">
+    <a class="porta" href="https://giardino-zen.vercel.app" data-disegno="zen">
+      <div class="arco"><div class="vano"><canvas></canvas><div class="luce"></div></div></div>
+      <h2>Giardino Zen</h2>
+      <p>Rastrella la sabbia, posa una pietra, respira.</p>
+    </a>
+    <a class="porta" href="https://chiostro-del-cuore.vercel.app" data-disegno="chiostro">
+      <div class="arco"><div class="vano"><canvas></canvas><div class="luce"></div></div></div>
+      <h2>Il Chiostro del cuore</h2>
+      <p>Accendi un lume, prega, ascolta la Parola.</p>
+    </a>
+    <a class="porta" href="https://la-radura.vercel.app" data-disegno="radura">
+      <div class="arco"><div class="vano"><canvas></canvas><div class="luce"></div></div></div>
+      <h2>La Radura</h2>
+      <p>Posa il tuo peso sul lago. Solo per oggi.</p>
+    </a>
+    <a class="porta" href="https://calendario-frasi.vercel.app" data-disegno="calendario">
+      <div class="arco"><div class="vano"><canvas></canvas><div class="luce"></div></div></div>
+      <h2>Una frase al giorno</h2>
+      <p>Il calendario a strappo: una frase per ogni giorno.</p>
+    </a>
+    <a class="porta" href="https://giardino-di-gratitudine.vercel.app" data-disegno="gratitudine">
+      <div class="arco"><div class="vano"><canvas></canvas><div class="luce"></div></div></div>
+      <h2>Giardino della Gratitudine</h2>
+      <p>Ogni giorno grato fa crescere una pianta.</p>
+      <small>con il codice di accesso</small>
+    </a>
+  </nav>
+
+  <footer>Entra in un luogo alla volta.</footer>
+</main>
+
+<script>
+(() => {
+  // ---------- ora (con ?ora= e ?data= per le prove) ----------
+  const q = new URLSearchParams(location.search);
+  const now = new Date();
+  if (q.get('data')) { const [y, m, d] = q.get('data').split('-').map(Number); if (y && m && d) now.setFullYear(y, m - 1, d); }
+  let ora = now.getHours() + now.getMinutes() / 60;
+  if (q.get('ora') !== null && !isNaN(parseFloat(q.get('ora')))) ora = parseFloat(q.get('ora'));
+  const fase = (ora >= 7 && ora < 17.5) ? 'giorno' : (ora >= 5.5 && ora < 7) || (ora >= 17.5 && ora < 19.5) ? 'sera' : 'notte';
+  document.body.classList.add(fase);
+  const notte = fase === 'notte', sera = fase === 'sera';
+  document.querySelector('meta[name="theme-color"]').content = notte ? '#0b1230' : sera ? '#3e4a7c' : '#8fc3e8';
+
+  const saluti = ora >= 5 && ora < 12 ? 'Buongiorno. Dove vuoi cominciare la giornata?'
+    : ora >= 12 && ora < 18 ? 'Buon pomeriggio. Dove vuoi fermarti un momento?'
+    : ora >= 18 && ora < 22 ? 'Buonasera. Dove vuoi posare la giornata?'
+    : 'Buonanotte. Un luogo quieto prima di dormire.';
+  document.getElementById('saluto').textContent = saluti;
+
+  const FRASI = [
+    'Entra piano: qui non c’è fretta.',
+    'Ogni porta è un respiro.',
+    'Scegli il luogo che oggi ti somiglia.',
+    'Basta un minuto per tornare a sé.',
+    'La pace non si cerca lontano: si apre da dentro.',
+    'Oggi è sufficiente un passo.',
+    'Anche il silenzio è una casa.',
+    'Ciò che coltivi ogni giorno, cresce.',
+    'Dove ti fermi, lì comincia la quiete.',
+    'Non devi arrivare: solo entrare.',
+    'Lascia fuori la fretta, come le scarpe sulla soglia.',
+    'Un luogo alla volta, un giorno alla volta.',
+    'Ogni ritorno è un inizio.',
+    'Il cuore conosce la strada di casa.'
+  ];
+  const giorno = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(now.getFullYear(), 0, 0)) / 864e5);
+  document.getElementById('frase').textContent = FRASI[(giorno + now.getFullYear()) % FRASI.length];
+
+  // ---------- utilità ----------
+  const rnd = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+  const GIORNI = ['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
+  const mese = now.getMonth();
+  const stagione = mese < 2 || mese === 11 ? 'inverno' : mese < 5 ? 'primavera' : mese < 8 ? 'estate' : 'autunno';
+
+  function cielo(g, w, h, y1) {
+    const gr = g.createLinearGradient(0, 0, 0, y1);
+    if (notte) { gr.addColorStop(0, '#0a1130'); gr.addColorStop(1, '#2b3a6c'); }
+    else if (sera) { gr.addColorStop(0, '#4a5288'); gr.addColorStop(.6, '#c98a8a'); gr.addColorStop(1, '#f4b27a'); }
+    else { gr.addColorStop(0, '#7fb8e4'); gr.addColorStop(1, '#dff0f6'); }
+    g.fillStyle = gr; g.fillRect(0, 0, w, y1);
+    if (notte) {
+      const r = rnd(7);
+      for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,255,255,${.35 + r() * .6})`; const s = r() < .15 ? 1.6 : 1; g.fillRect(r() * w, r() * y1 * .9, s, s); }
+    }
+  }
+  function astro(g, x, y, r) {
+    if (notte) {
+      g.fillStyle = 'rgba(240,240,220,.18)'; g.beginPath(); g.arc(x, y, r * 2, 0, 7); g.fill();
+      g.fillStyle = '#f3efd9'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+      g.fillStyle = 'rgba(200,200,180,.35)'; g.beginPath(); g.arc(x - r * .3, y - r * .2, r * .25, 0, 7); g.fill();
+    } else {
+      const c = sera ? '#ffcf8a' : '#fff3c4';
+      g.fillStyle = sera ? 'rgba(255,190,120,.35)' : 'rgba(255,245,200,.45)'; g.beginPath(); g.arc(x, y, r * 2.2, 0, 7); g.fill();
+      g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    }
+  }
+  const scuro = (c, k) => { // c '#rrggbb', k 0..1 verso il blu notte
+    const n = parseInt(c.slice(1), 16), a = [n >> 16, n >> 8 & 255, n & 255], b = notte ? [22, 30, 62] : sera ? [120, 70, 80] : a;
+    const kk = notte ? k : sera ? k * .35 : 0;
+    return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * kk)).join(',')})`;
+  };
+  function cipresso(g, x, base, w, h) {
+    g.fillStyle = scuro('#2f5a35', .6);
+    g.beginPath(); g.moveTo(x, base - h);
+    g.quadraticCurveTo(x + w, base - h * .55, x + w * .55, base);
+    g.lineTo(x - w * .55, base);
+    g.quadraticCurveTo(x - w, base - h * .55, x, base - h); g.fill();
+  }
+  function pino(g, x, base, w, h, col) {
+    g.fillStyle = col; g.fillRect(x - w * .06, base - h * .15, w * .12, h * .15);
+    for (let i = 0; i < 3; i++) {
+      const y0 = base - h * .12 - i * h * .26, ww = w * (1 - i * .22);
+      g.beginPath(); g.moveTo(x, y0 - h * .42); g.lineTo(x + ww / 2, y0); g.lineTo(x - ww / 2, y0); g.fill();
+    }
+  }
+
+  // ---------- le cinque illustrazioni ----------
+  const DISEGNI = {
+    zen(g, w, h) {
+      const sabbia = notte ? '#6a6f86' : sera ? '#e7c9a4' : '#ece2cb';
+      const solco = notte ? 'rgba(30,35,60,.35)' : 'rgba(150,120,80,.32)';
+      g.fillStyle = sabbia; g.fillRect(0, 0, w, h);
+      g.strokeStyle = solco; g.lineWidth = Math.max(1, w / 140);
+      const passo = w / 16;
+      for (let y = passo / 2; y < h + passo; y += passo) {
+        g.beginPath();
+        for (let x = 0; x <= w; x += 4) g.lineTo(x, y + Math.sin(x / w * Math.PI * 2 + y * .05) * passo * .18);
+        g.stroke();
+      }
+      const pietre = [[.36, .5, .1], [.66, .7, .075], [.58, .3, .055]];
+      for (const [px, py, pr] of pietre) {
+        const x = px * w, y = py * h, r = pr * w;
+        g.fillStyle = sabbia; g.beginPath(); g.ellipse(x, y, r * 2.9, r * 2.6, 0, 0, 7); g.fill();
+        for (let k = 1; k <= 3; k++) { g.beginPath(); g.ellipse(x, y, r * (1.1 + k * .6), r * (1 + k * .55), 0, 0, 7); g.stroke(); }
+        g.fillStyle = scuro('#7d9a52', .5); g.beginPath(); g.ellipse(x - r * .3, y + r * .35, r * 1.25, r * .9, 0, 0, 7); g.fill();
+        const gp = g.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r * 1.1);
+        gp.addColorStop(0, notte ? '#8a8ea3' : '#a7a196'); gp.addColorStop(1, notte ? '#3e4258' : '#5f5a52');
+        g.fillStyle = gp; g.beginPath(); g.ellipse(x, y, r * 1.05, r * .88, -.3, 0, 7); g.fill();
+      }
+      if (notte) { // riflesso di luna sulla sabbia
+        const gl = g.createRadialGradient(w * .7, h * .2, 0, w * .7, h * .2, w * .8);
+        gl.addColorStop(0, 'rgba(220,230,255,.25)'); gl.addColorStop(1, 'rgba(220,230,255,0)');
+        g.fillStyle = gl; g.fillRect(0, 0, w, h);
+      }
+      // rastrello appoggiato
+      g.strokeStyle = scuro('#8a6a44', .5); g.lineWidth = w / 60; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(w * .14, h * .9); g.lineTo(w * .34, h * .78); g.stroke();
+      g.beginPath(); g.moveTo(w * .3, h * .73); g.lineTo(w * .39, h * .86); g.stroke();
+    },
+
+    chiostro(g, w, h) {
+      cielo(g, w, h, h * .55);
+      astro(g, w * .25, h * .2, w * .055);
+      // campanile
+      const tx = w * .66, tw = w * .2;
+      g.fillStyle = scuro('#d6a074', .55); g.fillRect(tx, h * .17, tw, h * .45);
+      g.fillStyle = scuro('#a8553a', .55);
+      g.beginPath(); g.moveTo(tx - w * .015, h * .17); g.lineTo(tx + tw / 2, h * .1); g.lineTo(tx + tw + w * .015, h * .17); g.fill();
+      g.fillStyle = notte ? '#1a1630' : '#5b3b2c';
+      g.beginPath(); g.moveTo(tx + tw * .3, h * .3); g.lineTo(tx + tw * .3, h * .24); g.arc(tx + tw / 2, h * .24, tw * .2, Math.PI, 0); g.lineTo(tx + tw * .7, h * .3); g.fill();
+      g.strokeStyle = notte ? '#e9dcb5' : '#3a2a22'; g.lineWidth = w / 90; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(tx + tw / 2, h * .1); g.lineTo(tx + tw / 2, h * .035); g.moveTo(tx + tw / 2 - w * .025, h * .06); g.lineTo(tx + tw / 2 + w * .025, h * .06); g.stroke();
+      // tetto e muro
+      g.fillStyle = scuro('#a8553a', .55); g.fillRect(0, h * .37, w, h * .05);
+      g.fillStyle = scuro('#e0b48a', .55); g.fillRect(0, h * .42, w, h * .3);
+      const n = 3, aw = w / n;
+      for (let i = 0; i < n; i++) {
+        const cx = aw * i + aw / 2, top = h * .53, bw = aw * .36;
+        if (notte || sera) {
+          const gl = g.createRadialGradient(cx, h * .66, 0, cx, h * .6, aw * .5);
+          gl.addColorStop(0, '#ffd27a'); gl.addColorStop(1, notte ? '#5a3a2a' : '#7a4a34');
+          g.fillStyle = gl;
+        } else g.fillStyle = '#6b4634';
+        g.beginPath(); g.moveTo(cx - bw, h * .72); g.lineTo(cx - bw, top); g.arc(cx, top, bw, Math.PI, 0); g.lineTo(cx + bw, h * .72); g.fill();
+        if (notte || sera) { g.fillStyle = '#ffefb8'; g.beginPath(); g.arc(cx, h * .675, w * .012, 0, 7); g.fill(); }
+      }
+      // giardino
+      g.fillStyle = scuro('#86a85c', .6); g.fillRect(0, h * .72, w, h * .28);
+      g.fillStyle = scuro('#d9c6a0', .55);
+      g.beginPath(); g.moveTo(w * .44, h * .72); g.lineTo(w * .56, h * .72); g.lineTo(w * .7, h); g.lineTo(w * .3, h); g.fill();
+      cipresso(g, w * .14, h * .86, w * .07, h * .36);
+      cipresso(g, w * .86, h * .88, w * .07, h * .32);
+      // fontana
+      g.fillStyle = scuro('#cfc2a8', .5); g.beginPath(); g.ellipse(w * .5, h * .88, w * .14, h * .035, 0, 0, 7); g.fill();
+      g.fillStyle = notte ? '#3b4f86' : '#8cc3dc'; g.beginPath(); g.ellipse(w * .5, h * .875, w * .11, h * .022, 0, 0, 7); g.fill();
+    },
+
+    radura(g, w, h) {
+      cielo(g, w, h, h * .56);
+      astro(g, w * .7, h * .2, w * .06);
+      // monti
+      const m1 = scuro('#7d8fae', .5), m2 = scuro('#5c7290', .55);
+      g.fillStyle = m1; g.beginPath(); g.moveTo(0, h * .5);
+      [[.15, .36], [.32, .44], [.5, .3], [.7, .42], [.85, .34], [1, .46]].forEach(([x, y]) => g.lineTo(x * w, y * h));
+      g.lineTo(w, h * .56); g.lineTo(0, h * .56); g.fill();
+      if (stagione === 'inverno' || notte === false && stagione !== 'estate') {
+        g.fillStyle = notte ? 'rgba(210,220,240,.5)' : 'rgba(255,255,255,.85)';
+        g.beginPath(); g.moveTo(w * .44, h * .343); g.lineTo(w * .5, h * .3); g.lineTo(w * .56, h * .343); g.lineTo(w * .52, h * .335); g.lineTo(w * .49, h * .35); g.fill();
+      }
+      g.fillStyle = m2; g.beginPath(); g.moveTo(0, h * .52);
+      [[.2, .46], [.4, .52], [.6, .47], [.8, .53], [1, .49]].forEach(([x, y]) => g.lineTo(x * w, y * h));
+      g.lineTo(w, h * .56); g.lineTo(0, h * .56); g.fill();
+      // lago
+      const gl = g.createLinearGradient(0, h * .56, 0, h * .78);
+      gl.addColorStop(0, notte ? '#2c3b6e' : sera ? '#c98f86' : '#a9d3e6'); gl.addColorStop(1, notte ? '#121a3a' : sera ? '#5d5a86' : '#5f9ec0');
+      g.fillStyle = gl; g.fillRect(0, h * .56, w, h * .22);
+      g.fillStyle = notte ? 'rgba(243,239,217,.5)' : 'rgba(255,245,210,.55)';
+      for (let i = 0; i < 6; i++) g.fillRect(w * .7 - w * (.08 - i * .01), h * (.59 + i * .03), w * (.16 - i * .02), Math.max(1, h * .005));
+      // prato e pontile
+      g.fillStyle = scuro(stagione === 'inverno' ? '#dfe6ea' : stagione === 'autunno' ? '#a8a35a' : '#7fae5a', .6);
+      g.beginPath(); g.moveTo(0, h * .78); g.quadraticCurveTo(w * .5, h * .74, w, h * .78); g.lineTo(w, h); g.lineTo(0, h); g.fill();
+      g.fillStyle = scuro('#8a6a48', .55);
+      g.beginPath(); g.moveTo(w * .44, h * .9); g.lineTo(w * .56, h * .9); g.lineTo(w * .53, h * .66); g.lineTo(w * .47, h * .66); g.fill();
+      if (notte || sera) { g.fillStyle = '#ffd98a'; g.beginPath(); g.arc(w * .5, h * .655, w * .015, 0, 7); g.fill(); g.fillStyle = 'rgba(255,210,120,.25)'; g.beginPath(); g.arc(w * .5, h * .655, w * .05, 0, 7); g.fill(); }
+      // pini
+      const pc = scuro('#2e5a3c', .6);
+      pino(g, w * .1, h * .84, w * .26, h * .46, pc); pino(g, w * .26, h * .8, w * .18, h * .3, pc);
+      pino(g, w * .9, h * .86, w * .26, h * .44, pc); pino(g, w * .76, h * .8, w * .16, h * .26, pc);
+    },
+
+    calendario(g, w, h) {
+      const muro = g.createLinearGradient(0, 0, 0, h);
+      muro.addColorStop(0, notte ? '#2c2a48' : sera ? '#e9c9a8' : '#f2e8d6'); muro.addColorStop(1, notte ? '#1c1b33' : sera ? '#c99c86' : '#e2d4bb');
+      g.fillStyle = muro; g.fillRect(0, 0, w, h);
+      if (notte) { const lamp = g.createRadialGradient(w * .5, h * .55, 0, w * .5, h * .55, w * .7); lamp.addColorStop(0, 'rgba(255,214,150,.35)'); lamp.addColorStop(1, 'rgba(255,214,150,0)'); g.fillStyle = lamp; g.fillRect(0, 0, w, h); }
+      // chiodo e blocco
+      const bx = w * .17, by = h * .28, bw = w * .66, bh = h * .52;
+      g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(bx + w * .02, by + h * .015, bw, bh);
+      g.fillStyle = notte ? '#d9d2c2' : '#fbf8f1'; g.fillRect(bx, by, bw, bh);
+      for (let i = 1; i <= 3; i++) { g.fillStyle = `rgba(0,0,0,${.05 * i})`; g.fillRect(bx, by + bh - i * 2, bw, 1); }
+      g.fillStyle = notte ? '#8a3c3c' : '#b8463f'; g.fillRect(bx, by, bw, bh * .2);
+      g.fillStyle = notte ? '#6a6a6a' : '#555';
+      for (const fx of [.3, .7]) { g.beginPath(); g.arc(bx + bw * fx, by + bh * .02, w * .018, 0, 7); g.fill(); }
+      g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = `${Math.round(bh * .1)}px Georgia, serif`;
+      g.fillText(MESI[mese], bx + bw / 2, by + bh * .11);
+      g.fillStyle = notte ? '#2c2a3a' : '#2c3445';
+      g.font = `${Math.round(bh * .38)}px Georgia, serif`;
+      g.fillText(String(now.getDate()), bx + bw / 2, by + bh * .47);
+      g.font = `italic ${Math.round(bh * .075)}px Georgia, serif`; g.fillStyle = '#8a7a66';
+      g.fillText(GIORNI[now.getDay()], bx + bw / 2, by + bh * .7);
+      g.fillStyle = 'rgba(90,80,70,.25)';
+      g.fillRect(bx + bw * .18, by + bh * .8, bw * .64, Math.max(1, bh * .018)); g.fillRect(bx + bw * .28, by + bh * .87, bw * .44, Math.max(1, bh * .018));
+      // angolo che si strappa
+      g.fillStyle = muro; g.beginPath(); g.moveTo(bx + bw, by + bh - bw * .16); g.lineTo(bx + bw, by + bh); g.lineTo(bx + bw - bw * .16, by + bh); g.fill();
+      g.fillStyle = notte ? '#bdb5a3' : '#e7dfcf'; g.beginPath(); g.moveTo(bx + bw, by + bh - bw * .16); g.lineTo(bx + bw - bw * .13, by + bh - bw * .13); g.lineTo(bx + bw - bw * .16, by + bh); g.fill();
+      // mensola con una pianta
+      g.fillStyle = notte ? '#3d3048' : '#a98663'; g.fillRect(w * .08, h * .9, w * .84, h * .02);
+      g.fillStyle = notte ? '#5a4a52' : '#c0704e'; g.fillRect(w * .72, h * .84, w * .1, h * .06);
+      g.fillStyle = scuro('#5e8f4e', .5);
+      for (const a of [-.6, 0, .6]) { g.beginPath(); g.ellipse(w * .77 + a * w * .04, h * .815, w * .022, h * .04, a, 0, 7); g.fill(); }
+    },
+
+    gratitudine(g, w, h) {
+      cielo(g, w, h, h * .6);
+      astro(g, w * .74, h * .18, w * .055);
+      // colline
+      g.fillStyle = scuro('#9cc27a', .6); g.beginPath(); g.moveTo(0, h * .58); g.quadraticCurveTo(w * .3, h * .5, w * .6, h * .57); g.quadraticCurveTo(w * .85, h * .62, w, h * .55); g.lineTo(w, h); g.lineTo(0, h); g.fill();
+      // terra a file
+      g.fillStyle = scuro('#8a6446', .6); g.fillRect(0, h * .66, w, h * .34);
+      g.fillStyle = scuro('#6f4f36', .6);
+      for (let i = 0; i < 4; i++) g.fillRect(0, h * (.7 + i * .075), w, h * .012);
+      // piante: una per giorno, con i fiori
+      const r = rnd(31), fiori = notte ? ['#c9b3e6', '#e7c4d4', '#d8d4f2'] : ['#f2a33a', '#e8657a', '#f6d84a', '#b68ae0', '#ffffff'];
+      for (let row = 0; row < 3; row++) {
+        const y = h * (.74 + row * .085), cnt = 5 + row;
+        for (let i = 0; i < cnt; i++) {
+          const x = w * ((i + .5 + (r() - .5) * .4) / cnt), sh = h * (.06 + r() * .07) * (1 + row * .15);
+          g.strokeStyle = scuro('#4f8a3c', .6); g.lineWidth = Math.max(1, w / 120);
+          g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + (r() - .5) * w * .04, y - sh / 2, x, y - sh); g.stroke();
+          g.fillStyle = scuro('#5f9a46', .6);
+          g.beginPath(); g.ellipse(x - w * .015, y - sh * .45, w * .016, h * .008, -.6, 0, 7); g.fill();
+          g.beginPath(); g.ellipse(x + w * .015, y - sh * .6, w * .016, h * .008, .6, 0, 7); g.fill();
+          if (r() < .75) {
+            const c = fiori[Math.floor(r() * fiori.length)], fr = w * (.018 + row * .004);
+            g.fillStyle = c;
+            for (let p = 0; p < 5; p++) { const a = p / 5 * Math.PI * 2; g.beginPath(); g.arc(x + Math.cos(a) * fr * .8, y - sh + Math.sin(a) * fr * .8, fr * .6, 0, 7); g.fill(); }
+            g.fillStyle = notte ? '#e8d9a0' : '#f5c542'; g.beginPath(); g.arc(x, y - sh, fr * .45, 0, 7); g.fill();
+          }
+        }
+      }
+      // annaffiatoio
+      g.fillStyle = scuro('#6f8fa8', .5);
+      g.fillRect(w * .07, h * .62, w * .12, h * .06);
+      g.strokeStyle = scuro('#6f8fa8', .5); g.lineWidth = w / 70;
+      g.beginPath(); g.moveTo(w * .19, h * .66); g.lineTo(w * .26, h * .6); g.stroke();
+      g.beginPath(); g.arc(w * .13, h * .62, w * .04, Math.PI, 0); g.stroke();
+      if (notte) { // lucciole
+        const rr = rnd(5);
+        for (let i = 0; i < 9; i++) { const x = rr() * w, y = h * (.45 + rr() * .3); g.fillStyle = 'rgba(240,255,150,.25)'; g.beginPath(); g.arc(x, y, w * .02, 0, 7); g.fill(); g.fillStyle = '#f4ffb0'; g.beginPath(); g.arc(x, y, w * .006, 0, 7); g.fill(); }
+      }
+    }
+  };
+
+  // ---------- disegno ----------
+  const porte = [...document.querySelectorAll('.porta')];
+  function disegna() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    for (const p of porte) {
+      const c = p.querySelector('canvas'), b = c.getBoundingClientRect();
+      if (!b.width || !b.height) continue;
+      c.width = Math.round(b.width * dpr); c.height = Math.round(b.height * dpr);
+      const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      DISEGNI[p.dataset.disegno](g, b.width, b.height);
+    }
+    const s = document.getElementById('stelle');
+    s.width = innerWidth * dpr; s.height = innerHeight * dpr;
+    const g = s.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, innerWidth, innerHeight);
+    if (notte) {
+      const r = rnd(99);
+      for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(255,255,255,${.25 + r() * .6})`; const sz = r() < .1 ? 2 : 1.2; g.fillRect(r() * innerWidth, r() * innerHeight * .8, sz, sz); }
+    }
+  }
+  let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(disegna, 120); });
+  disegna();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(disegna);
+
+  // ---------- la porta si apre ----------
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (const p of porte) p.addEventListener('click', e => {
+    if (calmo || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault(); p.classList.add('apre');
+    setTimeout(() => { location.href = p.href; }, 450);
+  });
+  addEventListener('pageshow', () => porte.forEach(p => p.classList.remove('apre')));
+})();
+</script>
+</body>
+</html>
